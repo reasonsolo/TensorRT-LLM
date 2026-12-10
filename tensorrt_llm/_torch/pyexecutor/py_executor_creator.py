@@ -1936,6 +1936,9 @@ def _create_py_executor(
         from .checkpoint import NativeCheckpoint
         if checkpoint_enabled(llm_args.env_overrides):
             py_executor.checkpoint = NativeCheckpoint(py_executor)
+        standby_role = os.getenv("TRTLLM_STANDBY_ROLE")
+        if standby_role is not None:
+            py_executor.configure_standby(standby_role)
         if start_worker:
             with _startup_timer.phase("executor_start_worker",
                                       metrics=creation_metrics,
